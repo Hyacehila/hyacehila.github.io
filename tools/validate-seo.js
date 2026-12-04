@@ -4,6 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const cheerio = require('cheerio');
+const { frontMatter, isMetadataOnly } = require('../scripts/validate-i18n');
 
 const root = path.resolve(__dirname, '..');
 const publicDir = path.join(root, 'public');
@@ -11,6 +12,16 @@ const failures = [];
 const warnings = [];
 const pages = [];
 const FIXED_ENGLISH_ROOTS = ['/cv/', '/projects/', '/footprints/', '/friends/', '/comments/', '/photos/', '/categories/', '/tags/'];
+const metadataOnlyRoutes = new Set();
+const englishPosts = path.join(root, 'source_en', '_posts');
+for (const name of fs.readdirSync(englishPosts).filter(name => name.endsWith('.md'))) {
+  const source = fs.readFileSync(path.join(englishPosts, name), 'utf8');
+  if (!isMetadataOnly(source)) continue;
+  const metadata = frontMatter(source);
+  if (metadata.translation_status === 'original' && metadata.permalink) {
+    metadataOnlyRoutes.add(`/en${metadata.permalink}`);
+  }
+}
 
 function walk(dir, out = []) {
   if (!fs.existsSync(dir)) return out;
@@ -103,7 +114,9 @@ for (const file of walk(publicDir).filter(item => item.endsWith('.html'))) {
     ['zh-CN', 'en', 'x-default'].forEach(lang => {
       if ($(`link[rel="alternate"][hreflang="${lang}"]`).length !== 1) fail(file, `missing ${lang} hreflang`);
     });
-    if (isEnglish && $('.translation-notice').length !== 1) fail(file, 'English post is missing machine-translation disclosure');
+    if (isEnglish && !metadataOnlyRoutes.has(route) && $('.translation-notice').length !== 1) {
+      fail(file, 'English post is missing machine-translation disclosure');
+    }
     $('.article-content img').each((_, element) => {
       const imageNode = $(element);
       const actual = imageNode.attr('data-src') || imageNode.attr('src') || '';

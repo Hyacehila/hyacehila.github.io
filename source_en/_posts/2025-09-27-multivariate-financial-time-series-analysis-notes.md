@@ -3,8 +3,8 @@ title: 'Multivariate Financial Time Series Analysis: VAR, cointegration, and sta
 title_zh: 多元金融时间序列分析：向量自回归、协整与状态空间模型
 date: 2025-09-27 18:50:29 +0800
 categories:
-- Data Science
-- Time Series & Spatial Data
+- Economics & Finance
+- Foundations of Financial Mathematics
 tags:
 - Statistics
 - Time Series

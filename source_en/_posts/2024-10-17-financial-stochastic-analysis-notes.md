@@ -3,8 +3,8 @@ title: 'Financial Stochastic Analysis: Derivatives, Binomial Pricing, and No-Arb
 title_zh: 金融随机分析：金融衍生品、二叉树定价与无套利理论
 date: 2024-10-17 15:19:25 +0800
 categories:
-- Data Science
-- Time Series & Spatial Data
+- Economics & Finance
+- Foundations of Financial Mathematics
 tags:
 - Statistics
 - Stochastic Processes

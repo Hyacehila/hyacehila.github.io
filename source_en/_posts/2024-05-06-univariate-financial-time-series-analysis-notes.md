@@ -3,8 +3,8 @@ title: 'Univariate Financial Time Series Analysis: Asset Returns, ARCH/GARCH Eff
 title_zh: 金融时间序列分析：ARCH/GARCH 效应与波动率建模
 date: 2024-05-06 23:07:47 +0800
 categories:
-- Data Science
-- Time Series & Spatial Data
+- Economics & Finance
+- Foundations of Financial Mathematics
 tags:
 - Statistics
 - Time Series

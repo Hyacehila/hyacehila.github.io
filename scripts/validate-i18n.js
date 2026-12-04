@@ -8,6 +8,7 @@ const yaml = require('js-yaml');
 
 const root = path.resolve(__dirname, '..');
 const errors = [];
+const frontMatterPattern = /^---\r?\n([\s\S]*?)\r?\n---(?=\r?\n|$)/;
 const allowedCategoryPairs = new Set([
   'Foundation Models > Model Mechanics',
   'Foundation Models > Training & Alignment',
@@ -22,6 +23,7 @@ const allowedCategoryPairs = new Set([
   'Data Science > Data Practice',
   'Economics & Finance > Economic Foundations',
   'Economics & Finance > Financial Markets',
+  'Economics & Finance > Foundations of Financial Mathematics',
   'Economics & Finance > Economics & Finance Notes',
   'Machine Learning > Classical Machine Learning',
   'Machine Learning > Deep Learning',
@@ -73,8 +75,13 @@ function walk(dir, out = []) {
 }
 
 function frontMatter(src) {
-  const m = src.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  const m = src.match(frontMatterPattern);
   return m ? yaml.load(m[1]) || {} : {};
+}
+
+function isMetadataOnly(src) {
+  const match = src.match(frontMatterPattern);
+  return Boolean(match && !src.slice(match[0].length).trim());
 }
 
 function fmValue(fm, key) {
@@ -250,11 +257,17 @@ function validateEnglishSources() {
   for (const name of enPosts.filter(name => zhPosts.includes(name))) {
     const source = read(`source_en/_posts/${name}`);
     const fm = frontMatter(source);
-    const chineseFm = frontMatter(read(`source/_posts/${name}`));
+    const chineseSource = read(`source/_posts/${name}`);
+    const chineseFm = frontMatter(chineseSource);
     metadataErrors(chineseFm, fm).forEach(message => errors.push(`_posts/${name}: ${message}`));
     if (fmValue(fm, 'lang') !== 'en') errors.push(`${name} English source must set lang: en`);
-    if (fmValue(fm, 'translation_status') !== 'machine') errors.push(`${name} must disclose translation_status: machine`);
-    if (!source.includes('class="translation-notice"')) errors.push(`${name} is missing the visible machine-translation notice`);
+    const metadataOnly = isMetadataOnly(source) && isMetadataOnly(chineseSource);
+    if (metadataOnly) {
+      if (fmValue(fm, 'translation_status') !== 'original') errors.push(`${name} must set translation_status: original for metadata-only content`);
+    } else {
+      if (fmValue(fm, 'translation_status') !== 'machine') errors.push(`${name} must disclose translation_status: machine`);
+      if (!source.includes('class="translation-notice"')) errors.push(`${name} is missing the visible machine-translation notice`);
+    }
     if (hasCjk(fmValue(fm, 'title'))) errors.push(`${name} has a CJK English title`);
   }
 
@@ -286,4 +299,4 @@ function run() {
 }
 
 if (require.main === module) run();
-module.exports = { run, frontMatter, metadataErrors, sourceDirectoryErrors };
+module.exports = { run, frontMatter, isMetadataOnly, metadataErrors, sourceDirectoryErrors };
