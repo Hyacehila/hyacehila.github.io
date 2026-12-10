@@ -8,6 +8,6 @@ categories: ["Economics & Finance", "Economic Foundations"]
 tags: ["Economics"]
 author: Hyacehila
 hidden: true
-search: false
+search: true
 permalink: '/blog/2026/12/04/macroeconomics/'
 ---
